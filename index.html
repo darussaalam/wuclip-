@@ -1,0 +1,659 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>WuClip - Short-Form Clipping Studio untuk Windows</title>
+<meta name="description" content="Ubah video panjang atau link YouTube menjadi klip vertikal siap upload dengan subtitle dan smart face tracking. Sekali bayar Rp 35.000 untuk 1 perangkat Windows." />
+<link rel="icon" type="image/png" href="./icon.png" />
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #05080f;
+    --surface: #0b1220;
+    --surface-2: #10192b;
+    --border: rgba(148, 163, 184, 0.14);
+    --border-strong: rgba(59, 130, 246, 0.42);
+    --ink: #f8fafc;
+    --ink-dim: #cbd5e1;
+    --muted: #94a3b8;
+    --blue: #3b82f6;
+    --blue-hover: #2563eb;
+    --blue-soft: rgba(59, 130, 246, 0.14);
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", system-ui, sans-serif;
+    font-size: 15px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; }
+  :focus-visible {
+    outline: 2px solid var(--blue);
+    outline-offset: 3px;
+  }
+
+  .wrap {
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 0 24px;
+  }
+
+  /* Header */
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: rgba(5, 8, 15, 0.88);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    min-height: 64px;
+  }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 16px;
+    letter-spacing: -0.01em;
+  }
+  .brand img {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    display: block;
+  }
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+  .nav-links a {
+    text-decoration: none;
+    font-size: 13.5px;
+    color: var(--muted);
+    padding: 8px 4px;
+    transition: color .15s;
+  }
+  .nav-links a:hover { color: var(--ink); }
+  .nav-cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0 18px;
+    border-radius: 8px;
+    background: var(--blue);
+    color: #ffffff !important;
+    font-weight: 600;
+    font-size: 13.5px;
+    text-decoration: none;
+    transition: background .15s;
+  }
+  .nav-cta:hover { background: var(--blue-hover); }
+  @media (max-width: 640px) {
+    .nav-links .hide-sm { display: none; }
+  }
+
+  /* Hero */
+  .hero {
+    padding: 64px 0 56px;
+    border-bottom: 1px solid var(--border);
+  }
+  .hero-grid {
+    display: grid;
+    grid-template-columns: 1.05fr 0.95fr;
+    gap: 40px;
+    align-items: center;
+  }
+  @media (max-width: 860px) {
+    .hero { padding: 44px 0 40px; }
+    .hero-grid { grid-template-columns: 1fr; gap: 28px; }
+  }
+  .hero h1 {
+    margin: 0 0 16px;
+    font-size: clamp(30px, 4.4vw, 44px);
+    line-height: 1.12;
+    letter-spacing: -0.025em;
+    font-weight: 800;
+  }
+  .hero h1 span { color: #60a5fa; }
+  .hero p.lead {
+    margin: 0 0 28px;
+    font-size: 16px;
+    color: var(--ink-dim);
+    max-width: 520px;
+  }
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .btn-primary, .btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 46px;
+    padding: 0 22px;
+    border-radius: 9px;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: background .15s, border-color .15s, transform .08s;
+  }
+  .btn-primary {
+    background: var(--blue);
+    color: #ffffff;
+  }
+  .btn-primary:hover { background: var(--blue-hover); }
+  .btn-primary:active, .btn-secondary:active { transform: translateY(1px); }
+  .btn-secondary {
+    background: var(--surface);
+    color: var(--ink);
+    border-color: var(--border);
+  }
+  .btn-secondary:hover { border-color: var(--border-strong); }
+  .hero-meta {
+    margin-top: 18px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  /* App Workspace Preview (reflects actual WuClip layout) */
+  .app-preview {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+  }
+  .app-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    background: #080d18;
+    font-size: 12.5px;
+  }
+  .app-bar-brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 700;
+  }
+  .app-bar-brand img { width: 20px; height: 20px; border-radius: 5px; }
+  .app-pill {
+    padding: 3px 10px;
+    border-radius: 6px;
+    background: var(--blue-soft);
+    color: #93c5fd;
+    font-size: 11.5px;
+    font-weight: 600;
+  }
+  .app-body {
+    padding: 18px;
+    display: grid;
+    grid-template-columns: 1fr 140px;
+    gap: 14px;
+  }
+  @media (max-width: 500px) {
+    .app-body { grid-template-columns: 1fr; }
+  }
+  .app-stage {
+    background: #04070d;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 180px;
+  }
+  .stage-tag {
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .stage-caption {
+    margin: 18px 0;
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    font-size: 13px;
+    font-weight: 600;
+    text-align: center;
+  }
+  .stage-caption span { color: #60a5fa; }
+  .stage-bar {
+    height: 4px;
+    border-radius: 999px;
+    background: rgba(148, 163, 184, 0.16);
+    overflow: hidden;
+  }
+  .stage-bar i {
+    display: block;
+    width: 68%;
+    height: 100%;
+    background: var(--blue);
+  }
+  .app-side {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .side-opt {
+    padding: 9px 10px;
+    border-radius: 8px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    font-size: 12px;
+  }
+  .side-opt strong { display: block; font-size: 11.5px; color: var(--ink); }
+  .side-opt span { font-size: 11px; color: #60a5fa; }
+
+  /* Sections */
+  section {
+    padding: 56px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  section:last-of-type { border-bottom: none; }
+  .sec-head {
+    margin-bottom: 28px;
+  }
+  .sec-head h2 {
+    margin: 0 0 8px;
+    font-size: 24px;
+    letter-spacing: -0.015em;
+    font-weight: 700;
+  }
+  .sec-head p {
+    margin: 0;
+    color: var(--muted);
+    max-width: 580px;
+  }
+
+  /* Features: clean 2-column list (varied from 3-card template) */
+  .feat-list {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+  }
+  @media (max-width: 700px) {
+    .feat-list { grid-template-columns: 1fr; }
+  }
+  .feat-item {
+    padding: 18px 20px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+  }
+  .feat-item h3 {
+    margin: 0 0 6px;
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .feat-item p {
+    margin: 0;
+    font-size: 13.5px;
+    color: var(--muted);
+  }
+
+  /* How to buy: 4 real steps */
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+  }
+  @media (max-width: 820px) {
+    .steps { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 480px) {
+    .steps { grid-template-columns: 1fr; }
+  }
+  .step-card {
+    padding: 18px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+  }
+  .step-num {
+    font-size: 12px;
+    font-weight: 700;
+    color: #60a5fa;
+    margin-bottom: 8px;
+  }
+  .step-card h3 {
+    margin: 0 0 6px;
+    font-size: 14.5px;
+    font-weight: 600;
+  }
+  .step-card p {
+    margin: 0;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  /* Single Pricing Card (matches real 1-tier Rp 35.000 model) */
+  .price-box {
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    gap: 28px;
+    align-items: center;
+    padding: 28px;
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: 14px;
+  }
+  @media (max-width: 760px) {
+    .price-box { grid-template-columns: 1fr; padding: 22px; }
+  }
+  .price-amount {
+    font-size: 36px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    margin: 6px 0 10px;
+  }
+  .price-amount small {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--muted);
+  }
+  .price-perks {
+    margin: 14px 0 0;
+    padding-left: 18px;
+    color: var(--ink-dim);
+    font-size: 13.5px;
+  }
+  .price-perks li { margin-bottom: 6px; }
+  .price-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .price-note {
+    font-size: 12.5px;
+    color: var(--muted);
+    margin: 4px 0 0;
+  }
+
+  /* Footer */
+  footer {
+    padding: 28px 0 40px;
+    border-top: 1px solid var(--border);
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .foot-inner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .foot-links {
+    display: flex;
+    gap: 18px;
+    flex-wrap: wrap;
+  }
+  .foot-links a {
+    color: var(--ink-dim);
+    text-decoration: none;
+  }
+  .foot-links a:hover { color: #60a5fa; }
+
+  /* Modal for Download notice when Drive URL is not set yet */
+  .modal-bg {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    background: rgba(0, 0, 0, 0.72);
+    display: grid;
+    place-items: center;
+    padding: 20px;
+  }
+  .modal-bg[hidden] { display: none; }
+  .modal-card {
+    width: min(440px, 100%);
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: 12px;
+    padding: 22px;
+  }
+  .modal-card h3 { margin: 0 0 8px; font-size: 17px; }
+  .modal-card p { margin: 0 0 16px; font-size: 13.5px; color: var(--muted); }
+  .modal-card .btn-primary { width: 100%; }
+</style>
+</head>
+<body>
+  <header>
+    <div class="wrap nav-inner">
+      <a href="#" class="brand">
+        <img src="./icon.png" alt="Logo WuClip" />
+        <span>WuClip</span>
+      </a>
+      <nav class="nav-links" aria-label="Navigasi utama">
+        <a href="#fitur" class="hide-sm">Fitur</a>
+        <a href="#cara-beli" class="hide-sm">Cara Aktivasi</a>
+        <a href="#harga" class="hide-sm">Harga</a>
+        <a href="#harga" class="nav-cta">Beli Rp 35.000</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div>
+          <h1>Potong video panjang jadi <span>klip vertikal</span> lebih cepat.</h1>
+          <p class="lead">
+            WuClip adalah aplikasi desktop Windows untuk membuat klip pendek dari link YouTube atau file video lokal, lengkap dengan deteksi momen, subtitle otomatis, dan smart face tracking.
+          </p>
+          <div class="hero-actions">
+            <a id="downloadBtn" href="#download" class="btn-primary">
+              Download WuClip (Windows)
+            </a>
+            <a id="waHeroBtn" href="https://wa.me/6287725716394?text=Halo%20Admin%20WuClip%2C%20saya%20mau%20beli%20license%20key%20WuClip%20(Rp%2035.000)." target="_blank" rel="noopener" class="btn-secondary">
+              Order via WhatsApp
+            </a>
+          </div>
+          <div class="hero-meta">
+            Windows 10/11 (64-bit) · 1 License untuk 1 Perangkat · Sekali Bayar Rp 35.000
+          </div>
+        </div>
+
+        <div class="app-preview" aria-label="Ilustrasi antarmuka WuClip">
+          <div class="app-bar">
+            <div class="app-bar-brand">
+              <img src="./icon.png" alt="" />
+              <span>WuClip</span>
+            </div>
+            <span class="app-pill">Windows Desktop</span>
+          </div>
+          <div class="app-body">
+            <div class="app-stage">
+              <div class="stage-tag">Preview 9:16 · Auto Subtitle</div>
+              <div class="stage-caption">
+                Teks subtitle <span>tampil otomatis</span> di preview sebelum render
+              </div>
+              <div class="stage-bar" aria-hidden="true"><i></i></div>
+            </div>
+            <div class="app-side">
+              <div class="side-opt">
+                <strong>Mode Cepat</strong>
+                <span>Aktif</span>
+              </div>
+              <div class="side-opt">
+                <strong>Subtitle Video</strong>
+                <span>Aktif</span>
+              </div>
+              <div class="side-opt">
+                <strong>Face Tracking</strong>
+                <span>Aktif</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="fitur">
+      <div class="wrap">
+        <div class="sec-head">
+          <h2>Yang bisa dikerjakan di WuClip</h2>
+          <p>Dirancang agar proses dari video mentah sampai siap upload berjalan di satu aplikasi desktop.</p>
+        </div>
+        <div class="feat-list">
+          <div class="feat-item">
+            <h3>Import Link YouTube atau File Lokal</h3>
+            <p>Tempel URL video atau pilih file dari komputer Anda, lalu jalankan pipeline untuk mencari bagian paling menarik.</p>
+          </div>
+          <div class="feat-item">
+            <h3>Smart Face Tracking &amp; Format Vertikal</h3>
+            <p>Otomatis memotong video ke rasio 9:16, 1:1, atau 16:9 dengan pembingkaian wajah pembicara.</p>
+          </div>
+          <div class="feat-item">
+            <h3>Editor Subtitle &amp; Gaya Kata</h3>
+            <p>Ubah ukuran, posisi, warna, dan gaya teks subtitle dengan preview langsung sebelum dirender ke MP4.</p>
+          </div>
+          <div class="feat-item">
+            <h3>Berjalan Lokal di PC Anda</h3>
+            <p>Render menggunakan FFmpeg langsung di komputer Anda tanpa batas kuota render bulanan.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="cara-beli">
+      <div class="wrap">
+        <div class="sec-head">
+          <h2>Cara beli dan aktivasi</h2>
+          <p>Proses aktivasi menggunakan sistem 1 license untuk 1 perangkat Windows.</p>
+        </div>
+        <div class="steps">
+          <div class="step-card">
+            <div class="step-num">LANGKAH 1</div>
+            <h3>Install WuClip</h3>
+            <p>Unduh dan jalankan installer WuClip Setup di komputer Windows Anda.</p>
+          </div>
+          <div class="step-card">
+            <div class="step-num">LANGKAH 2</div>
+            <h3>Salin Device ID</h3>
+            <p>Buka WuClip, lalu klik tombol Copy pada kolom Device ID di layar aktivasi.</p>
+          </div>
+          <div class="step-card">
+            <div class="step-num">LANGKAH 3</div>
+            <h3>Pesan via WhatsApp</h3>
+            <p>Klik tombol Beli di aplikasi untuk mengirim Device ID ke WhatsApp admin dan bayar Rp 35.000.</p>
+          </div>
+          <div class="step-card">
+            <div class="step-num">LANGKAH 4</div>
+            <h3>Masukkan Key</h3>
+            <p>Tempel Email dan License Key yang Anda terima, lalu klik Aktifkan.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="harga">
+      <div class="wrap">
+        <div class="price-box">
+          <div>
+            <div class="step-num">LISENSI RESMI</div>
+            <div class="price-amount">Rp 35.000 <small>/ sekali bayar</small></div>
+            <p style="margin:0; color:var(--muted);">
+              Akses penuh seluruh fitur WuClip tanpa biaya langganan bulanan.
+            </p>
+            <ul class="price-perks">
+              <li>Berlaku untuk 1 perangkat Windows (1 key = 1 device)</li>
+              <li>Aktivasi offline setelah verifikasi key</li>
+              <li>Bantuan teknis via WhatsApp &amp; Email</li>
+            </ul>
+          </div>
+          <div class="price-actions">
+            <a id="waPriceBtn" href="https://wa.me/6287725716394?text=Halo%20Admin%20WuClip%2C%20saya%20mau%20beli%20license%20key%20WuClip%20(Rp%2035.000)." target="_blank" rel="noopener" class="btn-primary">
+              Beli via WhatsApp (0877-2571-6394)
+            </a>
+            <a href="mailto:rajiru312@gmail.com?subject=Pembelian%20License%20WuClip" class="btn-secondary">
+              Hubungi via Email (rajiru312@gmail.com)
+            </a>
+            <p class="price-note">
+              Sertakan Device ID dari aplikasi saat mengirim pesan agar key bisa langsung dibuatkan.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap foot-inner">
+      <div>WuClip · Short-Form Clipping Studio</div>
+      <div class="foot-links">
+        <a href="mailto:rajiru312@gmail.com">rajiru312@gmail.com</a>
+        <a href="https://wa.me/6287725716394" target="_blank" rel="noopener">WhatsApp 0877-2571-6394</a>
+      </div>
+    </div>
+  </footer>
+
+  <div id="dlModal" class="modal-bg" hidden role="dialog" aria-modal="true" aria-labelledby="dlModalTitle">
+    <div class="modal-card">
+      <h3 id="dlModalTitle">Link Download WuClip</h3>
+      <p>
+        Link installer belum diisi di file landing page. Untuk meminta link download langsung, hubungi admin via WhatsApp (0877-2571-6394) atau isi variabel <code>DOWNLOAD_URL</code> di <code>landing/index.html</code>.
+      </p>
+      <button id="dlModalClose" type="button" class="btn-primary">Tutup</button>
+    </div>
+  </div>
+
+  <script>
+    // Ganti dengan link Google Drive / MediaFire installer WuClip Setup 2.4.58.exe Anda
+    const DOWNLOAD_URL = '';
+
+    const dlBtn = document.getElementById('downloadBtn');
+    const dlModal = document.getElementById('dlModal');
+    const dlModalClose = document.getElementById('dlModalClose');
+
+    if (DOWNLOAD_URL) {
+      dlBtn.href = DOWNLOAD_URL;
+      dlBtn.target = '_blank';
+      dlBtn.rel = 'noopener';
+    } else {
+      dlBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        dlModal.hidden = false;
+        dlModalClose.focus();
+      });
+    }
+
+    function closeModal() {
+      dlModal.hidden = true;
+      dlBtn.focus();
+    }
+    dlModalClose.addEventListener('click', closeModal);
+    dlModal.addEventListener('click', (e) => {
+      if (e.target === dlModal) closeModal();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !dlModal.hidden) closeModal();
+    });
+  </script>
+</body>
+</html>
