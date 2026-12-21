@@ -20,6 +20,7 @@
     --blue: #3b82f6;
     --blue-hover: #2563eb;
     --blue-soft: rgba(59, 130, 246, 0.14);
+    --err: #ff6b6b;
   }
   * { box-sizing: border-box; }
   html { scroll-behavior: smooth; }
@@ -152,6 +153,7 @@
     border-radius: 9px;
     font-size: 14px;
     font-weight: 600;
+    font-family: inherit;
     text-decoration: none;
     cursor: pointer;
     border: 1px solid transparent;
@@ -175,7 +177,7 @@
     color: var(--muted);
   }
 
-  /* App Workspace Preview (reflects actual WuClip layout) */
+  /* App Workspace Preview */
   .app-preview {
     background: var(--surface);
     border: 1px solid var(--border);
@@ -290,7 +292,7 @@
     max-width: 580px;
   }
 
-  /* Features: clean 2-column list (varied from 3-card template) */
+  /* Features */
   .feat-list {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
@@ -316,7 +318,7 @@
     color: var(--muted);
   }
 
-  /* How to buy: 4 real steps */
+  /* Steps */
   .steps {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
@@ -351,18 +353,18 @@
     color: var(--muted);
   }
 
-  /* Single Pricing Card (matches real 1-tier Rp 35.000 model) */
+  /* Order / Pricing Box */
   .price-box {
     display: grid;
-    grid-template-columns: 1.1fr 0.9fr;
+    grid-template-columns: 1fr 1fr;
     gap: 28px;
-    align-items: center;
+    align-items: start;
     padding: 28px;
     background: var(--surface);
     border: 1px solid var(--border-strong);
     border-radius: 14px;
   }
-  @media (max-width: 760px) {
+  @media (max-width: 780px) {
     .price-box { grid-template-columns: 1fr; padding: 22px; }
   }
   .price-amount {
@@ -383,15 +385,44 @@
     font-size: 13.5px;
   }
   .price-perks li { margin-bottom: 6px; }
-  .price-actions {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
+
+  .order-form label {
+    display: block;
+    font-size: 12.5px;
+    color: var(--ink-dim);
+    margin: 12px 0 6px;
+    font-weight: 500;
   }
+  .order-form label:first-child { margin-top: 0; }
+  .order-form input {
+    width: 100%;
+    height: 44px;
+    padding: 0 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 13.5px;
+    outline: none;
+    transition: border-color .15s;
+  }
+  .order-form input:focus { border-color: var(--blue); }
+  .order-form .btn-primary {
+    width: 100%;
+    margin-top: 16px;
+  }
+  .form-msg {
+    margin-top: 10px;
+    font-size: 12.5px;
+    min-height: 18px;
+  }
+  .form-msg.err { color: var(--err); }
+  .form-msg.ok { color: #60a5fa; }
   .price-note {
     font-size: 12.5px;
     color: var(--muted);
-    margin: 4px 0 0;
+    margin: 10px 0 0;
   }
 
   /* Footer */
@@ -418,28 +449,6 @@
     text-decoration: none;
   }
   .foot-links a:hover { color: #60a5fa; }
-
-  /* Modal for Download notice when Drive URL is not set yet */
-  .modal-bg {
-    position: fixed;
-    inset: 0;
-    z-index: 50;
-    background: rgba(0, 0, 0, 0.72);
-    display: grid;
-    place-items: center;
-    padding: 20px;
-  }
-  .modal-bg[hidden] { display: none; }
-  .modal-card {
-    width: min(440px, 100%);
-    background: var(--surface);
-    border: 1px solid var(--border-strong);
-    border-radius: 12px;
-    padding: 22px;
-  }
-  .modal-card h3 { margin: 0 0 8px; font-size: 17px; }
-  .modal-card p { margin: 0 0 16px; font-size: 13.5px; color: var(--muted); }
-  .modal-card .btn-primary { width: 100%; }
 </style>
 </head>
 <body>
@@ -451,9 +460,8 @@
       </a>
       <nav class="nav-links" aria-label="Navigasi utama">
         <a href="#fitur" class="hide-sm">Fitur</a>
-        <a href="#cara-beli" class="hide-sm">Cara Aktivasi</a>
-        <a href="#harga" class="hide-sm">Harga</a>
-        <a href="#harga" class="nav-cta">Beli Rp 35.000</a>
+        <a href="#cara-beli" class="hide-sm">Cara Beli</a>
+        <a href="#pesan" class="nav-cta">Pesan Rp 35.000</a>
       </nav>
     </div>
   </header>
@@ -467,11 +475,11 @@
             WuClip adalah aplikasi desktop Windows untuk membuat klip pendek dari link YouTube atau file video lokal, lengkap dengan deteksi momen, subtitle otomatis, dan smart face tracking.
           </p>
           <div class="hero-actions">
-            <a id="downloadBtn" href="#download" class="btn-primary">
-              Download WuClip (Windows)
+            <a href="#pesan" class="btn-primary">
+              Pesan WuClip (Rp 35.000)
             </a>
-            <a id="waHeroBtn" href="https://wa.me/6287725716394?text=Halo%20Admin%20WuClip%2C%20saya%20mau%20beli%20license%20key%20WuClip%20(Rp%2035.000)." target="_blank" rel="noopener" class="btn-secondary">
-              Order via WhatsApp
+            <a href="#cara-beli" class="btn-secondary">
+              Lihat Cara Aktivasi
             </a>
           </div>
           <div class="hero-meta">
@@ -544,35 +552,35 @@
     <section id="cara-beli">
       <div class="wrap">
         <div class="sec-head">
-          <h2>Cara beli dan aktivasi</h2>
-          <p>Proses aktivasi menggunakan sistem 1 license untuk 1 perangkat Windows.</p>
+          <h2>Alur pemesanan &amp; aktivasi</h2>
+          <p>Link download installer dan license key dikirim langsung ke email Anda setelah pembayaran.</p>
         </div>
         <div class="steps">
           <div class="step-card">
             <div class="step-num">LANGKAH 1</div>
-            <h3>Install WuClip</h3>
-            <p>Unduh dan jalankan installer WuClip Setup di komputer Windows Anda.</p>
+            <h3>Kirim Pesanan</h3>
+            <p>Isi alamat email Anda pada form di bawah lalu kirim pesanan ke WhatsApp admin.</p>
           </div>
           <div class="step-card">
             <div class="step-num">LANGKAH 2</div>
-            <h3>Salin Device ID</h3>
-            <p>Buka WuClip, lalu klik tombol Copy pada kolom Device ID di layar aktivasi.</p>
+            <h3>Terima Link Setup</h3>
+            <p>Setelah pembayaran Rp 35.000, admin mengirim link download WuClip ke email atau WhatsApp Anda.</p>
           </div>
           <div class="step-card">
             <div class="step-num">LANGKAH 3</div>
-            <h3>Pesan via WhatsApp</h3>
-            <p>Klik tombol Beli di aplikasi untuk mengirim Device ID ke WhatsApp admin dan bayar Rp 35.000.</p>
+            <h3>Kirim Device ID</h3>
+            <p>Install dan buka WuClip, lalu salin Device ID dari layar aktivasi ke admin untuk dibuatkan key.</p>
           </div>
           <div class="step-card">
             <div class="step-num">LANGKAH 4</div>
-            <h3>Masukkan Key</h3>
-            <p>Tempel Email dan License Key yang Anda terima, lalu klik Aktifkan.</p>
+            <h3>Aktivasi via Email &amp; Key</h3>
+            <p>Admin mengirim license key ke email Anda. Masukkan Email + Key di aplikasi untuk membuka WuClip.</p>
           </div>
         </div>
       </div>
     </section>
 
-    <section id="harga">
+    <section id="pesan">
       <div class="wrap">
         <div class="price-box">
           <div>
@@ -583,21 +591,24 @@
             </p>
             <ul class="price-perks">
               <li>Berlaku untuk 1 perangkat Windows (1 key = 1 device)</li>
-              <li>Aktivasi offline setelah verifikasi key</li>
+              <li>Link download &amp; license key dikirim ke email Anda</li>
               <li>Bantuan teknis via WhatsApp &amp; Email</li>
             </ul>
           </div>
-          <div class="price-actions">
-            <a id="waPriceBtn" href="https://wa.me/6287725716394?text=Halo%20Admin%20WuClip%2C%20saya%20mau%20beli%20license%20key%20WuClip%20(Rp%2035.000)." target="_blank" rel="noopener" class="btn-primary">
-              Beli via WhatsApp (0877-2571-6394)
-            </a>
-            <a href="mailto:rajiru312@gmail.com?subject=Pembelian%20License%20WuClip" class="btn-secondary">
-              Hubungi via Email (rajiru312@gmail.com)
-            </a>
+
+          <form id="orderForm" class="order-form" novalidate>
+            <label for="buyerEmail">Email Anda (untuk kirim link download &amp; key)</label>
+            <input id="buyerEmail" type="email" placeholder="emailanda@gmail.com" autocomplete="email" required />
+
+            <label for="buyerName">Nama (opsional)</label>
+            <input id="buyerName" type="text" placeholder="Nama Anda" autocomplete="name" />
+
+            <button type="submit" class="btn-primary">Pesan Sekarang via WhatsApp</button>
+            <div id="formMsg" class="form-msg" role="status" aria-live="polite"></div>
             <p class="price-note">
-              Sertakan Device ID dari aplikasi saat mengirim pesan agar key bisa langsung dibuatkan.
+              Pesanan diteruskan ke WhatsApp admin (0877-2571-6394) atau email rajiru312@gmail.com.
             </p>
-          </div>
+          </form>
         </div>
       </div>
     </section>
@@ -613,46 +624,35 @@
     </div>
   </footer>
 
-  <div id="dlModal" class="modal-bg" hidden role="dialog" aria-modal="true" aria-labelledby="dlModalTitle">
-    <div class="modal-card">
-      <h3 id="dlModalTitle">Link Download WuClip</h3>
-      <p>
-        Link installer belum diisi di file landing page. Untuk meminta link download langsung, hubungi admin via WhatsApp (0877-2571-6394) atau isi variabel <code>DOWNLOAD_URL</code> di <code>landing/index.html</code>.
-      </p>
-      <button id="dlModalClose" type="button" class="btn-primary">Tutup</button>
-    </div>
-  </div>
-
   <script>
-    // Ganti dengan link Google Drive / MediaFire installer WuClip Setup 2.4.58.exe Anda
-    const DOWNLOAD_URL = 'https://www.mediafire.com/file/tsc9ycyzlgzi56t/WuClip+Setup+2.4.58.exe/file';
+    const WA_NUMBER = '6287725716394';
+    const orderForm = document.getElementById('orderForm');
+    const buyerEmail = document.getElementById('buyerEmail');
+    const buyerName = document.getElementById('buyerName');
+    const formMsg = document.getElementById('formMsg');
 
-    const dlBtn = document.getElementById('downloadBtn');
-    const dlModal = document.getElementById('dlModal');
-    const dlModalClose = document.getElementById('dlModalClose');
+    orderForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const email = buyerEmail.value.trim();
+      const name = buyerName.value.trim();
+      if (!email || !email.includes('@')) {
+        formMsg.className = 'form-msg err';
+        formMsg.textContent = 'Masukkan alamat email yang valid agar admin bisa mengirim link dan key.';
+        buyerEmail.focus();
+        return;
+      }
 
-    if (DOWNLOAD_URL) {
-      dlBtn.href = DOWNLOAD_URL;
-      dlBtn.target = '_blank';
-      dlBtn.rel = 'noopener';
-    } else {
-      dlBtn.addEventListener('click', (e) => {
-        e.preventDefault();
-        dlModal.hidden = false;
-        dlModalClose.focus();
-      });
-    }
-
-    function closeModal() {
-      dlModal.hidden = true;
-      dlBtn.focus();
-    }
-    dlModalClose.addEventListener('click', closeModal);
-    dlModal.addEventListener('click', (e) => {
-      if (e.target === dlModal) closeModal();
-    });
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && !dlModal.hidden) closeModal();
+      const lines = [
+        'Halo Admin WuClip, saya mau pesan WuClip (Rp 35.000):',
+        '- Email: ' + email,
+        ...(name ? ['- Nama: ' + name] : []),
+        '',
+        'Mohon info pembayaran dan link download-nya. Terima kasih.'
+      ];
+      const url = 'https://wa.me/' + WA_NUMBER + '?text=' + encodeURIComponent(lines.join('\n'));
+      formMsg.className = 'form-msg ok';
+      formMsg.textContent = 'Membuka WhatsApp dengan detail pesanan Anda...';
+      window.open(url, '_blank', 'noopener');
     });
   </script>
 </body>
