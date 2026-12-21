@@ -116,8 +116,8 @@
   }
   .hero-grid {
     display: grid;
-    grid-template-columns: 1.05fr 0.95fr;
-    gap: 40px;
+    grid-template-columns: 0.95fr 1.15fr;
+    gap: 36px;
     align-items: center;
   }
   @media (max-width: 860px) {
@@ -179,18 +179,19 @@
 
   /* App Workspace Preview */
   .app-preview {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 14px;
+    background: linear-gradient(180deg, rgba(16, 25, 43, 0.92), rgba(7, 11, 20, 0.98));
+    border: 1px solid rgba(59, 130, 246, 0.34);
+    border-radius: 16px;
     overflow: hidden;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.04) inset;
   }
   .app-bar {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 12px 16px;
+    padding: 11px 16px;
     border-bottom: 1px solid var(--border);
-    background: #080d18;
+    background: rgba(5, 8, 15, 0.85);
     font-size: 12.5px;
   }
   .app-bar-brand {
@@ -200,25 +201,70 @@
     font-weight: 700;
   }
   .app-bar-brand img { width: 20px; height: 20px; border-radius: 5px; }
+  .app-bar-sub {
+    color: var(--muted);
+    font-weight: 500;
+    font-size: 11.5px;
+  }
   .app-pill {
-    padding: 3px 10px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
     border-radius: 6px;
     background: var(--blue-soft);
+    border: 1px solid rgba(59, 130, 246, 0.32);
     color: #93c5fd;
     font-size: 11.5px;
     font-weight: 600;
   }
   .app-video-wrap {
-    background: #04070d;
-    padding: 0;
+    position: relative;
+    background: #03060c;
+    padding: 10px;
   }
-  .app-video-wrap video {
+  .app-video-frame {
+    position: relative;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid rgba(148, 163, 184, 0.14);
+    background: #020409;
+    aspect-ratio: 16 / 9;
+  }
+  .app-video-frame video {
     display: block;
     width: 100%;
-    height: auto;
-    max-height: 420px;
-    object-fit: contain;
-    background: #04070d;
+    height: 100%;
+    object-fit: cover;
+    background: #020409;
+  }
+  .vid-controls {
+    position: absolute;
+    right: 12px;
+    bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    z-index: 3;
+  }
+  .vid-btn {
+    min-height: 36px;
+    padding: 0 12px;
+    border-radius: 8px;
+    border: 1px solid rgba(148, 163, 184, 0.28);
+    background: rgba(5, 8, 15, 0.82);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color .15s, background .15s;
+  }
+  .vid-btn:hover {
+    border-color: var(--blue);
+    background: rgba(11, 18, 32, 0.94);
   }
 
   /* Sections */
@@ -442,11 +488,18 @@
             <div class="app-bar-brand">
               <img src="./icon.png" alt="" />
               <span>WuClip</span>
+              <span class="app-bar-sub">Windows App</span>
             </div>
-            <span class="app-pill">Demo Preview</span>
+            <span class="app-pill">Live Demo</span>
           </div>
           <div class="app-video-wrap">
-            <video src="./demo-wuclip.mp4" controls autoplay muted loop playsinline preload="metadata"></video>
+            <div class="app-video-frame">
+              <video id="demoVideo" src="./demo-wuclip.mp4" autoplay muted loop playsinline preload="auto"></video>
+              <div class="vid-controls">
+                <button id="vidPlayBtn" type="button" class="vid-btn" aria-label="Jeda atau putar video">Jeda</button>
+                <button id="vidMuteBtn" type="button" class="vid-btn" aria-label="Nyalakan atau matikan suara">Suara: Mati</button>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -584,6 +637,37 @@
       formMsg.textContent = 'Membuka WhatsApp dengan detail pesanan Anda...';
       window.open(url, '_blank', 'noopener');
     });
+
+    const demoVideo = document.getElementById('demoVideo');
+    const vidPlayBtn = document.getElementById('vidPlayBtn');
+    const vidMuteBtn = document.getElementById('vidMuteBtn');
+
+    if (demoVideo) {
+      demoVideo.muted = true;
+      const tryPlay = () => {
+        const p = demoVideo.play();
+        if (p && typeof p.catch === 'function') p.catch(() => {});
+      };
+      tryPlay();
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden && demoVideo.paused) tryPlay();
+      });
+
+      vidPlayBtn.addEventListener('click', () => {
+        if (demoVideo.paused) {
+          tryPlay();
+          vidPlayBtn.textContent = 'Jeda';
+        } else {
+          demoVideo.pause();
+          vidPlayBtn.textContent = 'Putar';
+        }
+      });
+
+      vidMuteBtn.addEventListener('click', () => {
+        demoVideo.muted = !demoVideo.muted;
+        vidMuteBtn.textContent = demoVideo.muted ? 'Suara: Mati' : 'Suara: Aktif';
+      });
+    }
   </script>
 </body>
 </html>
