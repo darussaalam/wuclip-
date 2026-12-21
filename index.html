@@ -208,68 +208,18 @@
     font-size: 11.5px;
     font-weight: 600;
   }
-  .app-body {
-    padding: 18px;
-    display: grid;
-    grid-template-columns: 1fr 140px;
-    gap: 14px;
-  }
-  @media (max-width: 500px) {
-    .app-body { grid-template-columns: 1fr; }
-  }
-  .app-stage {
+  .app-video-wrap {
     background: #04070d;
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 16px;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    min-height: 180px;
+    padding: 0;
   }
-  .stage-tag {
-    font-size: 11px;
-    color: var(--muted);
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-  }
-  .stage-caption {
-    margin: 18px 0;
-    padding: 10px 12px;
-    border-radius: 8px;
-    background: var(--surface-2);
-    border: 1px solid var(--border);
-    font-size: 13px;
-    font-weight: 600;
-    text-align: center;
-  }
-  .stage-caption span { color: #60a5fa; }
-  .stage-bar {
-    height: 4px;
-    border-radius: 999px;
-    background: rgba(148, 163, 184, 0.16);
-    overflow: hidden;
-  }
-  .stage-bar i {
+  .app-video-wrap video {
     display: block;
-    width: 68%;
-    height: 100%;
-    background: var(--blue);
+    width: 100%;
+    height: auto;
+    max-height: 420px;
+    object-fit: contain;
+    background: #04070d;
   }
-  .app-side {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-  .side-opt {
-    padding: 9px 10px;
-    border-radius: 8px;
-    background: var(--surface-2);
-    border: 1px solid var(--border);
-    font-size: 12px;
-  }
-  .side-opt strong { display: block; font-size: 11.5px; color: var(--ink); }
-  .side-opt span { font-size: 11px; color: #60a5fa; }
 
   /* Sections */
   section {
@@ -487,36 +437,16 @@
           </div>
         </div>
 
-        <div class="app-preview" aria-label="Ilustrasi antarmuka WuClip">
+        <div class="app-preview" aria-label="Demo preview aplikasi WuClip">
           <div class="app-bar">
             <div class="app-bar-brand">
               <img src="./icon.png" alt="" />
               <span>WuClip</span>
             </div>
-            <span class="app-pill">Windows Desktop</span>
+            <span class="app-pill">Demo Preview</span>
           </div>
-          <div class="app-body">
-            <div class="app-stage">
-              <div class="stage-tag">Preview 9:16 · Auto Subtitle</div>
-              <div class="stage-caption">
-                Teks subtitle <span>tampil otomatis</span> di preview sebelum render
-              </div>
-              <div class="stage-bar" aria-hidden="true"><i></i></div>
-            </div>
-            <div class="app-side">
-              <div class="side-opt">
-                <strong>Mode Cepat</strong>
-                <span>Aktif</span>
-              </div>
-              <div class="side-opt">
-                <strong>Subtitle Video</strong>
-                <span>Aktif</span>
-              </div>
-              <div class="side-opt">
-                <strong>Face Tracking</strong>
-                <span>Aktif</span>
-              </div>
-            </div>
+          <div class="app-video-wrap">
+            <video src="./demo-wuclip.mp4" controls autoplay muted loop playsinline preload="metadata"></video>
           </div>
         </div>
       </div>
